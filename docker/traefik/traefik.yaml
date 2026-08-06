@@ -1,0 +1,19 @@
+api:
+  dashboard: false
+ping: {}
+entryPoints:
+  web: {address: ':80'}
+providers:
+  docker:
+    exposedByDefault: false
+    network: hydrosea_frontal
+    endpoint: tcp://docker-proxy:2375
+metrics:
+  prometheus:
+    addEntryPointsLabels: true
+    addServicesLabels: true
+accessLog:
+  format: json
+log:
+  format: json
+  level: INFO

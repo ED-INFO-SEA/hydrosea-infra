@@ -1,0 +1,23 @@
+{
+  "realm": "hydrosea",
+  "enabled": true,
+  "displayName": "HydroSEA",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "roles": {"realm": [{"name":"utilisateur_local"},{"name":"administration"}]},
+  "groups": [{"name":"demonstration","realmRoles":["utilisateur_local"]}],
+  "clients": [
+    {"clientId":"hydrosea-api","enabled":true,"publicClient":false,"secret":"${KEYCLOAK_API_SECRET}","serviceAccountsEnabled":true,"directAccessGrantsEnabled":false,"protocol":"openid-connect","defaultClientScopes":["profile","email"]},
+    {"clientId":"hydrosea-web","enabled":true,"publicClient":true,"standardFlowEnabled":true,"redirectUris":["http://app.hydrosea.local/*"],"webOrigins":["http://app.hydrosea.local"],"protocol":"openid-connect"},
+    {"clientId":"hydrosea-administration-technique","enabled":true,"publicClient":false,"secret":"${KEYCLOAK_ADMIN_TECHNIQUE_SECRET}","serviceAccountsEnabled":true,"directAccessGrantsEnabled":false,"protocol":"openid-connect"}
+  ],
+  "clientScopes": [
+    {"name":"tiers:lecture","protocol":"openid-connect"},{"name":"tiers:ecriture","protocol":"openid-connect"},
+    {"name":"contrats:lecture","protocol":"openid-connect"},{"name":"contrats:ecriture","protocol":"openid-connect"},
+    {"name":"comptage:lecture","protocol":"openid-connect"},{"name":"comptage:ecriture","protocol":"openid-connect"},
+    {"name":"facturation:lecture","protocol":"openid-connect"},{"name":"facturation:ecriture","protocol":"openid-connect"},
+    {"name":"paiements:lecture","protocol":"openid-connect"},{"name":"paiements:ecriture","protocol":"openid-connect"},
+    {"name":"audit:lecture","protocol":"openid-connect"},{"name":"administration","protocol":"openid-connect"}
+  ],
+  "users": [{"username":"demonstration","enabled":true,"emailVerified":true,"groups":["/demonstration"],"credentials":[{"type":"password","value":"A_CHANGER_A_LA_PREMIERE_CONNEXION","temporary":true}]}]
+}
