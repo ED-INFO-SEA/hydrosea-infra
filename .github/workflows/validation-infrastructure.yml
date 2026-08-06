@@ -14,7 +14,9 @@ jobs:
       - name: Préparer les variables fictives
         run: cp .env.example .env && sed -i 's/CHANGER_LOCAL_[A-Z_]*/ValeurLocale-CI-2026!/g' .env
       - name: Valider YAML
-        run: ruby -e "require 'yaml'; Dir['**/*.{yaml,yml}'].each { |f| YAML.load_file(f, aliases: true); puts f }"
+        run: >-
+          ruby -e "require 'yaml'; Dir['**/*.{yaml,yml}'].each { |f|
+          YAML.load_file(f, aliases: true); puts f }"
       - name: Valider Shell
         run: docker run --rm -v "$PWD:/mnt" koalaman/shellcheck-alpine:v0.10.0 sh -c 'shellcheck /mnt/scripts/*.sh /mnt/tests/*.sh /mnt/docker/*/*.sh /mnt/docker/*/*/*.sh'
       - name: Contrôler les secrets
