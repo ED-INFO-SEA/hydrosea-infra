@@ -2,7 +2,7 @@
 
 ## Portée
 
-Le socle fournit un environnement local et d’intégration. Il sépare le réseau frontal, le réseau de données interne et le réseau de supervision interne. PostgreSQL, AMQP et les métriques ne sont pas publiés sur l’hôte.
+Le socle fournit uniquement les environnements local et d’intégration. PostgreSQL, AMQP, le proxy Docker et les métriques ne publient aucun port sur l’hôte.
 
 ```mermaid
 flowchart LR
@@ -10,24 +10,27 @@ flowchart LR
     T --> K[Keycloak]
     T --> M[MinIO]
     T --> G[Grafana]
-    K --> P[(PostgreSQL et PostGIS)]
-    A[API future] -.-> P
-    A -.-> R[RabbitMQ]
-    A -.-> M
+    K -->|base dédiée| P[(PostgreSQL et PostGIS)]
+    D[Proxy Docker restreint] -->|lecture API Docker| T
+    S[/Socket Docker/] --> D
     X[Prometheus] --> E[Exportateur PostgreSQL]
-    X --> R
+    X --> R[RabbitMQ]
     X --> T
     G --> X
 ```
 
-## Réseaux, flux et dépendances
+## Matrice des flux réseau
 
-| Réseau | Membres principaux | Exposition |
-|---|---|---|
-| `frontal` | Traefik, Keycloak, MinIO, Grafana | Traefik publie HTTP 80 |
-| `donnees` | PostgreSQL, Keycloak, MinIO, RabbitMQ | interne |
-| `supervision` | Prometheus, Grafana, exportateurs, Traefik | interne |
+| Réseau | Membres | Flux autorisé | Exposition |
+|---|---|---|---|
+| `frontal` | Traefik, Keycloak, MinIO, Grafana | HTTP routé | Traefik publie 80 |
+| `base_donnees` | PostgreSQL, Keycloak | JDBC vers la base Keycloak dédiée | interne |
+| `identite` | Keycloak | extension future des services d’identité | interne |
+| `messagerie` | RabbitMQ et son initialisation | AMQP/API de gestion interne | interne |
+| `stockage` | MinIO et son initialisation | S3 interne | interne |
+| `supervision` | PostgreSQL, exportateur, RabbitMQ, Prometheus, Grafana, Traefik | collecte de métriques | interne |
+| `docker_proxy` | proxy Docker, Traefik | lecture des conteneurs, réseaux et services | interne |
 
-Les contrôles de santé ordonnent PostgreSQL avant Keycloak, MinIO avant son initialisation, RabbitMQ avant la création de l’utilisateur applicatif, et Prometheus avant Grafana. Les données utilisent cinq volumes nommés. Les limites CPU/mémoire restent à calibrer selon les postes et sont donc documentées comme arbitrage, sans fausse valeur de production.
+Le proxy Docker est le seul conteneur qui monte le socket, en lecture seule. Les appels d’écriture, secrets, volumes, exécution et système sont désactivés. Le risque résiduel est la visibilité des métadonnées Docker et d’éventuelles variables d’environnement exposées par l’API des conteneurs; le réseau dédié et l’absence de port hôte en réduisent la surface sans l’annuler.
 
-Traefik réserve `api.hydrosea.local` et `app.hydrosea.local` aux futurs services, sans les déployer. Aucun Kubernetes, cloud, réplication ou haute disponibilité n’est introduit.
+Les données utilisent cinq volumes nommés. Aucun Kubernetes, cloud, réplication ou haute disponibilité n’est introduit.

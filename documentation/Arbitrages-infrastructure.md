@@ -10,9 +10,11 @@
 | Sauvegarde logique ou physique | portabilité ou faible point de reprise | logique maintenant, physique future | objectif de reprise limité | production |
 | Haute disponibilité PostgreSQL | instance ou grappe | aucune en local | interruption acceptée localement | production |
 | Chiffrement des volumes | hôte, volume ou application | chiffrement d’hôte local, volume géré futur | gestion de clés | données réelles |
-| Gestion des secrets | `.env`, coffre interne ou service géré | `.env` local, coffre obligatoire ensuite | rotation et audit | intégration partagée |
+| Gestion des secrets | `.env`, coffre interne ou service géré | `.env` local/intégration seulement; coffre obligatoire ensuite | rotation, révocation et audit | toute conception production |
 | Journalisation centralisée | fichiers bornés ou plateforme | journaux JSON locaux | diagnostic limité | exploitation production |
 | Supervision locale ou mutualisée | pile dédiée ou plateforme commune | locale pour validation | pas d’astreinte | intégration durable |
 | Séparation des environnements | surcharge ou dépôts distincts | variables et surcharges contrôlées | risque de dérive à tester | création préproduction |
 | Hébergement interne ou infogéré | compétences, coûts, souveraineté | étude comparative | responsabilités et niveaux de service | marché d’hébergement |
 | Ressources conteneurs | limites uniformes ou profils de poste | mesurer avant fixation | évite des limites arbitraires | intégration partagée |
+| Proxy Docker | socket direct, proxy filtré ou fournisseur statique | proxy filtré pour ce lot | métadonnées Docker encore visibles | architecture production |
+| Chaîne d’approvisionnement | scan, signature et attestations | Trivy ou équivalent, seuil critique bloquant | maintenance et dérogations | toute production |
