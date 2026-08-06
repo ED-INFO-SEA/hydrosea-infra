@@ -11,4 +11,3 @@ grep -q 'donnees: {internal: true}' compose.yaml
 grep -q 'supervision: {internal: true}' compose.yaml
 ! grep -RInE '(password|secret)[[:space:]]*[:=][[:space:]]*[A-Za-z0-9+/]{20,}' --exclude='.env.example' --exclude='controle-statique.sh' .
 echo 'Contrôles statiques conformes.'
-

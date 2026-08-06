@@ -31,4 +31,3 @@ flowchart LR
 Les contrôles de santé ordonnent PostgreSQL avant Keycloak, MinIO avant son initialisation, RabbitMQ avant la création de l’utilisateur applicatif, et Prometheus avant Grafana. Les données utilisent cinq volumes nommés. Les limites CPU/mémoire restent à calibrer selon les postes et sont donc documentées comme arbitrage, sans fausse valeur de production.
 
 Traefik réserve `api.hydrosea.local` et `app.hydrosea.local` aux futurs services, sans les déployer. Aucun Kubernetes, cloud, réplication ou haute disponibilité n’est introduit.
-

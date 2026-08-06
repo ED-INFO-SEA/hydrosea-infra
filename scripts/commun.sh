@@ -11,4 +11,3 @@ set -a
 . ./.env
 set +a
 compose() { docker compose --env-file .env -f compose.yaml -f docker/compose/local.yaml "$@"; }
-

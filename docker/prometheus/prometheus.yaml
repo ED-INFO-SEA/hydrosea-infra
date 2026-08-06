@@ -13,4 +13,3 @@ scrape_configs:
   - job_name: api-hydrosea-future
     static_configs: [{targets: ['api:8080']}]
     metric_relabel_configs: [{source_labels: [__name__], regex: '.*', action: keep}]
-

@@ -24,4 +24,3 @@ restaurer:
 nettoyer:
 	@printf 'Supprimer également les volumes persistants ? Taper SUPPRIMER : '; read reponse; \
 	if [ "$$reponse" = SUPPRIMER ]; then docker compose --env-file .env -f compose.yaml -f docker/compose/local.yaml down --volumes --remove-orphans; else docker compose --env-file .env -f compose.yaml -f docker/compose/local.yaml down --remove-orphans; fi
-

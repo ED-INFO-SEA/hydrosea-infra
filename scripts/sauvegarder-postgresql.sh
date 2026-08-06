@@ -11,4 +11,3 @@ sha256sum "$fichier" > "$fichier.sha256"
 printf '%s sauvegarde=%s base=%s\n' "$(date -u +%FT%TZ)" "$fichier" "$POSTGRES_DB" > "$journal"
 find sauvegardes -type f -mtime "+${RETENTION_SAUVEGARDES_JOURS:-14}" \( -name '*.dump' -o -name '*.sha256' -o -name '*.journal' \) -delete
 echo "$fichier"
-

@@ -16,4 +16,3 @@
 | Séparation des environnements | surcharge ou dépôts distincts | variables et surcharges contrôlées | risque de dérive à tester | création préproduction |
 | Hébergement interne ou infogéré | compétences, coûts, souveraineté | étude comparative | responsabilités et niveaux de service | marché d’hébergement |
 | Ressources conteneurs | limites uniformes ou profils de poste | mesurer avant fixation | évite des limites arbitraires | intégration partagée |
-

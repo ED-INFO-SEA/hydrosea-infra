@@ -11,4 +11,3 @@ if compose exec -T postgres psql -U "$POSTGRES_ADMIN" -Atqc "SELECT 1 FROM pg_da
 fi
 compose exec -T postgres createdb -U "$POSTGRES_ADMIN" "$base"
 compose exec -T -e PGPASSWORD="$POSTGRES_ADMIN_PASSWORD" postgres pg_restore -U "$POSTGRES_ADMIN" -d "$base" --no-owner < "$fichier"
-

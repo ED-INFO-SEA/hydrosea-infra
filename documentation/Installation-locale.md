@@ -8,4 +8,3 @@
 URLs : Keycloak `http://auth.hydrosea.local`, stockage `http://stockage.hydrosea.local`, Grafana `http://grafana.hydrosea.local`. Les consoles MinIO et RabbitMQ sont limitées à `127.0.0.1` par la surcharge `docker/compose/local.yaml`.
 
 Pour fournir le modèle SQL, définir `REPERTOIRE_SQL_REFERENCE` vers un répertoire produit par le dépôt de référence ou le pipeline. Aucun script SQL métier n’est dupliqué ici. HTTPS local peut être ajouté avec une autorité locale maîtrisée ; les certificats publics sont hors lot.
-

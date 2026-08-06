@@ -45,4 +45,3 @@ jobs:
       - name: Arrêter et supprimer les volumes temporaires
         if: always()
         run: docker compose --env-file .env -f compose.yaml down --volumes --remove-orphans
-

@@ -16,4 +16,3 @@ accessLog:
 log:
   format: json
   level: INFO
-

@@ -10,4 +10,3 @@ compose exec -T rabbitmq rabbitmq-diagnostics -q check_running
 compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yaml
 compose exec -T grafana wget -q --spider http://localhost:3000/api/health
 compose exec -T traefik traefik healthcheck --ping
-

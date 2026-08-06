@@ -7,4 +7,3 @@ groups:
       - {alert: PublicationsRabbitMQTropNombreuses, expr: 'rate(rabbitmq_channel_messages_published_total[5m]) > 100', for: 5m, labels: {severite: avertissement}, annotations: {description: Le rythme de publication dépasse le seuil local.}}
       - {alert: CiblePrometheusAbsente, expr: 'up == 0', for: 5m, labels: {severite: avertissement}, annotations: {description: Une cible Prometheus est absente.}}
       - {alert: ErreursTraefikAnormales, expr: 'sum(rate(traefik_service_requests_total{code=~"5.."}[5m])) > 1', for: 5m, labels: {severite: avertissement}, annotations: {description: Le taux de réponses HTTP 5xx est anormal.}}
-

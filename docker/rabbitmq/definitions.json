@@ -11,4 +11,3 @@
   ],
   "policies":[{"vhost":"hydrosea","name":"reprise-evenements","pattern":"^hydrosea\\.evenements\\.","apply-to":"queues","definition":{"delivery-limit":5},"priority":0}]
 }
-

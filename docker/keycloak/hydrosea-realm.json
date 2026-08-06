@@ -21,4 +21,3 @@
   ],
   "users": [{"username":"demonstration","enabled":true,"emailVerified":true,"groups":["/demonstration"],"credentials":[{"type":"password","value":"A_CHANGER_A_LA_PREMIERE_CONNEXION","temporary":true}]}]
 }
-
