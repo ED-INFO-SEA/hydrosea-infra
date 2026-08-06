@@ -10,4 +10,10 @@ set -a
 # shellcheck disable=SC1091
 . ./.env
 set +a
-compose() { docker compose --env-file .env -f compose.yaml -f docker/compose/local.yaml "$@"; }
+compose() {
+  if [ "${HYDROSEA_ENV:-local}" = integration ]; then
+    docker compose --env-file .env -f compose.yaml "$@"
+  else
+    docker compose --env-file .env -f compose.yaml -f docker/compose/local.yaml "$@"
+  fi
+}

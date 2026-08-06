@@ -4,7 +4,7 @@ verifier:
 	docker compose --env-file .env.example -f compose.yaml -f docker/compose/local.yaml config --quiet
 	sh tests/controle-statique.sh
 demarrer:
-	docker compose --env-file .env -f compose.yaml -f docker/compose/local.yaml up -d --wait
+	sh scripts/demarrer.sh
 arreter:
 	docker compose --env-file .env -f compose.yaml -f docker/compose/local.yaml down
 redemarrer: arreter demarrer

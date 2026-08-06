@@ -12,6 +12,6 @@ fi
 # shellcheck source=commun.sh
 . ./scripts/commun.sh
 compose config --quiet
-compose up -d --wait
+"$racine/scripts/demarrer.sh"
 compose exec -T postgres psql -U "$POSTGRES_ADMIN" -d "$POSTGRES_DB" -c 'SELECT PostGIS_Version();' >/dev/null
 printf '%s\n' 'HydroSEA est prêt :' '  http://auth.hydrosea.local' '  http://stockage.hydrosea.local' '  http://grafana.hydrosea.local'
