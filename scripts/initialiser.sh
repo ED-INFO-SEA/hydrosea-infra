@@ -2,7 +2,7 @@
 set -eu
 command -v docker >/dev/null || { echo 'Docker est requis.' >&2; exit 2; }
 docker compose version >/dev/null
-racine=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+racine=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$racine"
 [ -f .env ] || cp .env.example .env
 if grep -q 'CHANGER_LOCAL_' .env; then

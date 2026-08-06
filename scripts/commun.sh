@@ -1,6 +1,6 @@
 #!/bin/sh
 set -eu
-racine=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+racine=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
 cd "$racine"
 if [ ! -f .env ]; then
   echo "Le fichier .env est absent. Copier .env.example et remplacer tous les marqueurs CHANGER_LOCAL_." >&2
