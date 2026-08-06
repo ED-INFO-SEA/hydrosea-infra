@@ -26,6 +26,7 @@ grep -q 'GRANT pg_monitor' docker/postgres/init/001-roles-et-extensions.sh
 grep -q "\^\[a-z\]\[a-z0-9_\].*0,62" scripts/valider-nom-base.sh
 grep -q 'verifier-somme-sauvegarde.sh' scripts/restaurer-postgresql.sh
 grep -q 'sha256sum -c' scripts/verifier-somme-sauvegarde.sh
+# shellcheck disable=SC2016
 grep -q -- '-- "$base"' scripts/restaurer-postgresql.sh
 if grep -E '^ *- uses:' .github/workflows/validation-infrastructure.yml | grep -Ev '@[0-9a-f]{40}( |$)'; then echo 'Action GitHub non épinglée par SHA.' >&2; exit 1; fi
 if grep -q 'feature/socle-infrastructure' .github/workflows/validation-infrastructure.yml; then echo 'Push de branche de fonctionnalité encore déclaré.' >&2; exit 1; fi

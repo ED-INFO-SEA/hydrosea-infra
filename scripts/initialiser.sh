@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 if [ "${HYDROSEA_ENV:-local}" = production ]; then
-  echo 'Initialisation refusée : les secrets par variables d’environnement et Keycloak start-dev sont interdits en production.' >&2
+  echo "Initialisation refusée : les secrets par variables d’environnement et Keycloak start-dev sont interdits en production." >&2
   exit 10
 fi
 command -v docker >/dev/null || { echo 'Docker est requis.' >&2; exit 2; }

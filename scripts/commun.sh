@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 if [ "${HYDROSEA_ENV:-local}" = production ]; then
-  echo 'Démarrage refusé : les secrets par variables d’environnement et Keycloak start-dev sont interdits en production.' >&2
+  echo "Démarrage refusé : les secrets par variables d’environnement et Keycloak start-dev sont interdits en production." >&2
   exit 10
 fi
 racine=$(CDPATH='' cd -- "$(dirname -- "$0")/.." && pwd)
