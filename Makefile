@@ -3,6 +3,8 @@ SHELL := /bin/sh
 verifier:
 	docker compose --env-file .env.example -f compose.yaml -f docker/compose/local.yaml config --quiet
 	sh tests/controle-statique.sh
+	sh tests/test-restauration.sh
+	@if HYDROSEA_ENV=production sh scripts/demarrer.sh >/dev/null 2>&1; then echo 'Le mode production doit être refusé'; exit 1; fi
 demarrer:
 	sh scripts/demarrer.sh
 arreter:
