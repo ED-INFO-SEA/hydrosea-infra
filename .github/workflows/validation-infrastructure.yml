@@ -1,0 +1,48 @@
+name: Validation infrastructure
+on:
+  pull_request:
+  push:
+    branches: [main, feature/socle-infrastructure]
+permissions:
+  contents: read
+jobs:
+  statique:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: docker/setup-buildx-action@v3.11.1
+      - name: Préparer les variables fictives
+        run: cp .env.example .env && sed -i 's/CHANGER_LOCAL_[A-Z_]*/ValeurLocale-CI-2026!/g' .env
+      - name: Valider YAML
+        run: ruby -e "require 'yaml'; Dir['**/*.{yaml,yml}'].each { |f| YAML.load_file(f, aliases: true); puts f }"
+      - name: Valider Shell
+        run: docker run --rm -v "$PWD:/mnt" koalaman/shellcheck-alpine:v0.10.0 sh -c 'shellcheck /mnt/scripts/*.sh /mnt/tests/*.sh /mnt/docker/*/*.sh /mnt/docker/*/*/*.sh'
+      - name: Contrôler les secrets
+        uses: gitleaks/gitleaks-action@v2.3.9
+        env: {GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'}
+      - name: Valider Compose et les règles HydroSEA
+        run: make verifier
+  integration:
+    runs-on: ubuntu-24.04
+    needs: statique
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - name: Préparer les variables d’intégration
+        run: cp .env.example .env && sed -i 's/CHANGER_LOCAL_[A-Z_]*/ValeurIntegration-CI-2026!/g' .env
+      - name: Démarrer et attendre les services
+        run: docker compose --env-file .env -f compose.yaml up -d --wait
+      - name: Vérifier l’environnement
+        run: sh scripts/tester.sh
+      - name: Vérifier sauvegarde et restauration
+        run: fichier=$(sh scripts/sauvegarder-postgresql.sh) && sh scripts/verifier-sauvegarde-postgresql.sh "$fichier"
+      - name: Collecter les journaux en cas d’échec
+        if: failure()
+        run: docker compose --env-file .env -f compose.yaml logs --no-color > journaux-integration.txt
+      - uses: actions/upload-artifact@v4.6.2
+        if: failure()
+        with: {name: journaux-integration, path: journaux-integration.txt, retention-days: 7}
+      - name: Arrêter et supprimer les volumes temporaires
+        if: always()
+        run: docker compose --env-file .env -f compose.yaml down --volumes --remove-orphans
+
