@@ -1,34 +1,22 @@
-# HydroSEA — Infrastructure
+# Socle d’infrastructure HydroSEA
 
-> **Une donnée. Un territoire. Une histoire.**
+Environnement local et d’intégration reproductible fondé sur Docker Compose. Ce dépôt ne décrit pas une infrastructure de production.
 
-Ce dépôt contient l’infrastructure, les configurations de déploiement et les éléments d’exploitation d’HydroSEA.
+## Démarrage
 
-## Périmètre prévu
+Prérequis : Docker, Docker Compose, GNU Make et une entrée locale dans le fichier `hosts`.
 
-- Docker Compose pour les environnements locaux et d’intégration ;
-- PostgreSQL et PostGIS ;
-- gestion des identités et des accès ;
-- stockage documentaire compatible S3 ;
-- messagerie asynchrone ;
-- proxy inverse et certificats ;
-- supervision, métriques, journaux et alertes ;
-- sauvegarde, restauration et reprise d’activité ;
-- déploiements Kubernetes lorsqu’ils seront nécessaires.
+```sh
+cp .env.example .env
+# remplacer toutes les valeurs CHANGER_LOCAL_
+make initialiser
+make tester
+```
 
-## Principes
+Services : PostgreSQL/PostGIS 16/3.5, Keycloak 26.2.5, MinIO 2025-04-22, RabbitMQ 4.1.2, Traefik 3.4.1, Prometheus 3.4.1 et Grafana 12.0.1. Les seuls ports publiés par défaut sont HTTP `80`, la console MinIO locale `9001` et la gestion RabbitMQ locale `15672` via la surcharge locale.
 
-- aucun secret n’est versionné ;
-- les configurations sont reproductibles ;
-- les environnements sont décrits comme du code ;
-- la sécurité, la sauvegarde et l’observabilité sont intégrées dès le départ ;
-- les choix d’infrastructure respectent les décisions du dépôt `ED-INFO-SEA/hydrosea-platform`.
+Commandes : `make verifier`, `demarrer`, `arreter`, `redemarrer`, `etat`, `journaux`, `initialiser`, `tester`, `sauvegarder`, `restaurer` et `nettoyer`. La suppression des volumes exige le mot `SUPPRIMER`.
 
-## Dépôts associés
+Voir l’[architecture](documentation/Architecture-infrastructure.md), l’[installation locale](documentation/Installation-locale.md), l’[exploitation](documentation/Exploitation.md), la [sécurité](documentation/Securite.md), la [supervision](documentation/Supervision.md), les [sauvegardes](documentation/Sauvegarde-restauration.md) et les [arbitrages](documentation/Arbitrages-infrastructure.md).
 
-- `hydrosea-platform` : spécifications et architecture ;
-- `hydrosea-app` : application.
-
-## Statut
-
-Initialisation du socle d’infrastructure.
+Les migrations SQL de référence ne sont pas copiées depuis `hydrosea-platform`. Le pipeline applicatif monte un répertoire en lecture seule via `REPERTOIRE_SQL_REFERENCE`; les fichiers `.sql`, triés lexicalement, ne sont appliqués qu’à l’initialisation d’un volume PostgreSQL vierge.
