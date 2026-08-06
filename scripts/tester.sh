@@ -14,7 +14,7 @@ compose exec -T rabbitmq rabbitmq-diagnostics -q check_running
 compose exec -T prometheus promtool check config /etc/prometheus/prometheus.yaml
 compose exec -T grafana wget -q --spider http://localhost:3000/api/health
 compose exec -T traefik traefik healthcheck --ping
-compose exec -T grafana wget -q --spider --header='Host: auth.hydrosea.local' http://traefik/
+compose exec -T grafana wget -q --spider --header='Host: auth.hydrosea.local' http://traefik/realms/hydrosea/.well-known/openid-configuration
 # shellcheck disable=SC2016
 test "$(compose ps -q traefik | xargs docker inspect --format '{{range $k, $v := .NetworkSettings.Networks}}{{$k}} {{end}}')" = 'hydrosea_docker_proxy hydrosea_frontal hydrosea_supervision '
 # shellcheck disable=SC2016
