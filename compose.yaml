@@ -133,8 +133,7 @@ services:
       SYSTEM: '0'
     volumes: [/var/run/docker.sock:/var/run/docker.sock:ro]
     networks: [docker_proxy]
-    read_only: true
-    tmpfs: [/run, /tmp, /usr/local/etc/haproxy]
+    tmpfs: [/run, /tmp]
     healthcheck: {test: [CMD, wget, -q, --spider, http://localhost:2375/_ping], interval: 10s, timeout: 5s, retries: 10}
   traefik:
     <<: *service
