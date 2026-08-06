@@ -1,0 +1,6 @@
+.env
+sauvegardes/*.dump
+sauvegardes/*.sha256
+sauvegardes/*.journal
+!sauvegardes/.gitkeep
+

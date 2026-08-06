@@ -1,0 +1,6 @@
+services:
+  minio:
+    ports: ['127.0.0.1:9001:9001']
+  rabbitmq:
+    ports: ['127.0.0.1:15672:15672']
+

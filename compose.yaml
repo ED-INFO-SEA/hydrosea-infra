@@ -1,0 +1,165 @@
+name: hydrosea
+x-service: &service
+  restart: unless-stopped
+  security_opt: [no-new-privileges:true]
+  logging:
+    driver: json-file
+    options: {max-size: 10m, max-file: '3'}
+services:
+  postgres:
+    <<: *service
+    image: postgis/postgis:16-3.5
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      POSTGRES_DB: ${POSTGRES_DB:-hydrosea}
+      POSTGRES_USER: ${POSTGRES_ADMIN:-hydrosea_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?variable obligatoire}
+      POSTGRES_INITDB_ARGS: --encoding=UTF8 --locale=C.UTF-8
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?variable obligatoire}
+      POSTGRES_LECTURE_PASSWORD: ${POSTGRES_LECTURE_PASSWORD:?variable obligatoire}
+      POSTGRES_MIGRATION_PASSWORD: ${POSTGRES_MIGRATION_PASSWORD:?variable obligatoire}
+    volumes:
+      - donnees_postgres:/var/lib/postgresql/data
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+      - ${REPERTOIRE_SQL_REFERENCE:-./docker/postgres/sql-reference}:/sql-reference:ro
+    networks: [donnees, supervision]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    shm_size: 256mb
+  postgres-exporter:
+    <<: *service
+    image: prometheuscommunity/postgres-exporter:v0.17.1
+    environment:
+      DATA_SOURCE_NAME: postgresql://${POSTGRES_ADMIN:-hydrosea_admin}:${POSTGRES_ADMIN_PASSWORD}@postgres:5432/${POSTGRES_DB:-hydrosea}?sslmode=disable
+    depends_on: {postgres: {condition: service_healthy}}
+    networks: [supervision]
+    read_only: true
+    tmpfs: [/tmp]
+  keycloak:
+    <<: *service
+    image: quay.io/keycloak/keycloak:26.2.5
+    command: [start-dev, --import-realm, --health-enabled=true, --metrics-enabled=true]
+    environment:
+      TZ: ${TZ:-Europe/Paris}
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:?variable obligatoire}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?variable obligatoire}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-hydrosea}
+      KC_DB_USERNAME: ${POSTGRES_ADMIN:-hydrosea_admin}
+      KC_DB_PASSWORD: ${POSTGRES_ADMIN_PASSWORD:?variable obligatoire}
+      KC_PROXY_HEADERS: xforwarded
+      KEYCLOAK_API_SECRET: ${KEYCLOAK_API_SECRET:?variable obligatoire}
+      KEYCLOAK_ADMIN_TECHNIQUE_SECRET: ${KEYCLOAK_ADMIN_TECHNIQUE_SECRET:?variable obligatoire}
+    volumes: [./docker/keycloak/hydrosea-realm.json:/opt/keycloak/data/import/hydrosea-realm.json:ro]
+    depends_on: {postgres: {condition: service_healthy}}
+    networks: [frontal, donnees]
+    healthcheck:
+      test: [CMD-SHELL, "exec 3<>/dev/tcp/127.0.0.1/9000; echo -e 'GET /health/ready HTTP/1.1\r\nhost: localhost\r\nConnection: close\r\n\r\n' >&3; grep '200 OK' <&3"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.auth.rule=Host(`auth.hydrosea.local`)
+      - traefik.http.services.auth.loadbalancer.server.port=8080
+  minio:
+    <<: *service
+    image: quay.io/minio/minio:RELEASE.2025-04-22T22-12-26Z
+    command: server /data --console-address :9001
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?variable obligatoire}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?variable obligatoire}
+    volumes: [donnees_minio:/data]
+    networks: [frontal, donnees]
+    healthcheck: {test: [CMD, mc, ready, local], interval: 10s, timeout: 5s, retries: 10}
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.stockage.rule=Host(`stockage.hydrosea.local`)
+      - traefik.http.services.stockage.loadbalancer.server.port=9000
+  minio-init:
+    image: quay.io/minio/mc:RELEASE.2025-04-16T18-13-26Z
+    restart: no
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?variable obligatoire}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?variable obligatoire}
+      MINIO_APP_USER: ${MINIO_APP_USER:-hydrosea_app}
+      MINIO_APP_PASSWORD: ${MINIO_APP_PASSWORD:?variable obligatoire}
+    volumes: [./docker/minio/initialiser.sh:/initialiser.sh:ro]
+    entrypoint: [/bin/sh, /initialiser.sh]
+    depends_on: {minio: {condition: service_healthy}}
+    networks: [donnees]
+  rabbitmq:
+    <<: *service
+    image: rabbitmq:4.1.2-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_ADMIN:?variable obligatoire}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_ADMIN_PASSWORD:?variable obligatoire}
+      RABBITMQ_APP_PASSWORD: ${RABBITMQ_APP_PASSWORD:?variable obligatoire}
+    volumes:
+      - donnees_rabbitmq:/var/lib/rabbitmq
+      - ./docker/rabbitmq/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - ./docker/rabbitmq/definitions.json:/etc/rabbitmq/definitions.json:ro
+    networks: [donnees, supervision]
+    healthcheck: {test: [CMD, rabbitmq-diagnostics, -q, ping], interval: 10s, timeout: 5s, retries: 12}
+  rabbitmq-init:
+    image: curlimages/curl:8.14.1
+    restart: no
+    environment:
+      RABBITMQ_ADMIN: ${RABBITMQ_ADMIN:?variable obligatoire}
+      RABBITMQ_ADMIN_PASSWORD: ${RABBITMQ_ADMIN_PASSWORD:?variable obligatoire}
+      RABBITMQ_APP_PASSWORD: ${RABBITMQ_APP_PASSWORD:?variable obligatoire}
+    volumes: [./docker/rabbitmq/initialiser.sh:/initialiser.sh:ro]
+    entrypoint: [/bin/sh, /initialiser.sh]
+    depends_on: {rabbitmq: {condition: service_healthy}}
+    networks: [donnees]
+  traefik:
+    <<: *service
+    image: traefik:v3.4.1
+    command: [--configFile=/etc/traefik/traefik.yaml]
+    ports: ['80:80']
+    volumes:
+      - ./docker/traefik/traefik.yaml:/etc/traefik/traefik.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks: [frontal, supervision]
+    healthcheck: {test: [CMD, traefik, healthcheck, --ping], interval: 10s, timeout: 5s, retries: 10}
+  prometheus:
+    <<: *service
+    image: prom/prometheus:v3.4.1
+    command: [--config.file=/etc/prometheus/prometheus.yaml, --storage.tsdb.path=/prometheus, --storage.tsdb.retention.time=7d, --web.enable-lifecycle]
+    volumes:
+      - ./docker/prometheus/prometheus.yaml:/etc/prometheus/prometheus.yaml:ro
+      - ./docker/prometheus/alertes.yaml:/etc/prometheus/alertes.yaml:ro
+      - donnees_prometheus:/prometheus
+    networks: [supervision]
+    healthcheck: {test: [CMD, wget, -q, --spider, http://localhost:9090/-/ready], interval: 10s, timeout: 5s, retries: 10}
+  grafana:
+    <<: *service
+    image: grafana/grafana:12.0.1
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:?variable obligatoire}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:?variable obligatoire}
+      GF_USERS_ALLOW_SIGN_UP: 'false'
+    volumes:
+      - donnees_grafana:/var/lib/grafana
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./docker/grafana/tableaux:/var/lib/grafana/dashboards:ro
+    networks: [frontal, supervision]
+    depends_on: {prometheus: {condition: service_healthy}}
+    healthcheck: {test: [CMD-SHELL, wget -q --spider http://localhost:3000/api/health], interval: 10s, timeout: 5s, retries: 10}
+    labels:
+      - traefik.enable=true
+      - traefik.http.routers.grafana.rule=Host(`grafana.hydrosea.local`)
+      - traefik.http.services.grafana.loadbalancer.server.port=3000
+networks:
+  frontal: {}
+  donnees: {internal: true}
+  supervision: {internal: true}
+volumes:
+  donnees_postgres: {}
+  donnees_minio: {}
+  donnees_rabbitmq: {}
+  donnees_prometheus: {}
+  donnees_grafana: {}

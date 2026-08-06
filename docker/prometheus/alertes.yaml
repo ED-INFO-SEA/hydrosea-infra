@@ -1,0 +1,10 @@
+groups:
+  - name: infrastructure-hydrosea
+    rules:
+      - {alert: PostgreSQLIndisponible, expr: 'up{job="postgres"} == 0', for: 2m, labels: {severite: critique}, annotations: {description: PostgreSQL est indisponible.}}
+      - {alert: RabbitMQIndisponible, expr: 'up{job="rabbitmq"} == 0', for: 2m, labels: {severite: critique}, annotations: {description: RabbitMQ est indisponible.}}
+      - {alert: EspacePostgreSQLFaible, expr: 'pg_database_size_bytes / 1024 / 1024 / 1024 > 8', for: 10m, labels: {severite: avertissement}, annotations: {description: La taille logique PostgreSQL dépasse le seuil local de 8 Gio.}}
+      - {alert: PublicationsRabbitMQTropNombreuses, expr: 'rate(rabbitmq_channel_messages_published_total[5m]) > 100', for: 5m, labels: {severite: avertissement}, annotations: {description: Le rythme de publication dépasse le seuil local.}}
+      - {alert: CiblePrometheusAbsente, expr: 'up == 0', for: 5m, labels: {severite: avertissement}, annotations: {description: Une cible Prometheus est absente.}}
+      - {alert: ErreursTraefikAnormales, expr: 'sum(rate(traefik_service_requests_total{code=~"5.."}[5m])) > 1', for: 5m, labels: {severite: avertissement}, annotations: {description: Le taux de réponses HTTP 5xx est anormal.}}
+
