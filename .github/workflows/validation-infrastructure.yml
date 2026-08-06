@@ -18,7 +18,7 @@ jobs:
           ruby -e "require 'yaml'; Dir['**/*.{yaml,yml}'].each { |f|
           YAML.load_file(f, aliases: true); puts f }"
       - name: Valider Shell
-        run: docker run --rm -v "$PWD:/mnt" koalaman/shellcheck-alpine:v0.10.0 sh -c 'shellcheck -x /mnt/scripts/*.sh /mnt/tests/*.sh /mnt/docker/*/*.sh /mnt/docker/*/*/*.sh'
+        run: docker run --rm -v "$PWD:/mnt" koalaman/shellcheck-alpine:v0.10.0 sh -c 'cd /mnt && shellcheck -x -P scripts scripts/*.sh tests/*.sh docker/*/*.sh docker/*/*/*.sh'
       - name: Contrôler les secrets
         uses: gitleaks/gitleaks-action@v2.3.9
         env: {GITHUB_TOKEN: '${{ secrets.GITHUB_TOKEN }}'}
