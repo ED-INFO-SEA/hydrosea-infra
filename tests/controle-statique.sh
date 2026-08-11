@@ -15,7 +15,11 @@ grep -q 'networks: \[frontal, identite, base_donnees\]' compose.yaml
 grep -q 'networks: \[frontal, stockage\]' compose.yaml
 grep -q 'networks: \[messagerie, supervision\]' compose.yaml
 grep -q 'networks: \[frontal, supervision, docker_proxy\]' compose.yaml
-grep -q 'image: tecnativa/docker-socket-proxy:' compose.yaml
+grep -q 'image: tecnativa/docker-socket-proxy:v0.4.2' compose.yaml
+grep -q 'image: traefik:v3.6.16' compose.yaml
+grep -q 'DOCKER_API_VERSION: "1.44"' compose.yaml
+for api in CONTAINERS NETWORKS SERVICES INFO EVENTS VERSION PING; do grep -q "      $api: '1'" compose.yaml || { echo "API Docker absente du proxy: $api" >&2; exit 1; }; done
+for api in POST SECRETS VOLUMES EXEC SYSTEM; do grep -q "      $api: '0'" compose.yaml || { echo "API Docker non explicitement refusée: $api" >&2; exit 1; }; done
 grep -q 'endpoint: tcp://docker-proxy:2375' docker/traefik/traefik.yaml
 test "$(grep -c '/var/run/docker.sock:/var/run/docker.sock:ro' compose.yaml)" -eq 1
 if awk '/^  traefik:/{dans=1;next} /^  [a-z]/{dans=0} dans{print}' compose.yaml | grep -q docker.sock; then echo 'Socket Docker monté dans Traefik.' >&2; exit 1; fi
@@ -23,6 +27,16 @@ if grep -qE 'KC_DB_(USERNAME|PASSWORD):.*POSTGRES_ADMIN|DATA_SOURCE_NAME:.*POSTG
 grep -q 'KEYCLOAK_DB_USER' docker/postgres/init/001-roles-et-extensions.sh
 grep -q 'POSTGRES_SUPERVISION_USER' docker/postgres/init/001-roles-et-extensions.sh
 grep -q 'GRANT pg_monitor' docker/postgres/init/001-roles-et-extensions.sh
+grep -q 'GRANT CREATE ON DATABASE.*hydrosea_migration' docker/postgres/init/001-roles-et-extensions.sh
+grep -q 'REVOKE CREATE ON DATABASE.*hydrosea_app' docker/postgres/init/001-roles-et-extensions.sh
+grep -q "vhost='%2F'" docker/rabbitmq/initialiser.sh
+# Recherche volontaire du texte littéral `$vhost` dans le script cible.
+# shellcheck disable=SC2016
+grep -q 'permissions/\$vhost/hydrosea_app' docker/rabbitmq/initialiser.sh
+grep -q 'local/hydrosea-documents' docker/minio/initialiser.sh
+if grep -RIn 'documents-metier' docker compose.yaml .env.example; then echo 'Ancien nom de bucket encore actif.' >&2; exit 1; fi
+grep -q 'arn:aws:s3:::hydrosea-documents' docker/minio/initialiser.sh
+if grep -q 'policy attach local readwrite' docker/minio/initialiser.sh; then echo 'Politique MinIO globale interdite.' >&2; exit 1; fi
 grep -q "\^\[a-z\]\[a-z0-9_\].*0,62" scripts/valider-nom-base.sh
 grep -q 'verifier-somme-sauvegarde.sh' scripts/restaurer-postgresql.sh
 grep -q 'sha256sum -c' scripts/verifier-somme-sauvegarde.sh
