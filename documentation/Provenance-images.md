@@ -11,8 +11,8 @@ Ce registre justifie toutes les images exécutées par le socle et ses contrôle
 | `quay.io/minio/mc:RELEASE.2025-04-16T18-13-26Z` | Quay, MinIO | officielle | 2025-04-16 | initialisation des buckets | droits administratifs ponctuels | AGPL-3.0, documentation MinIO Client |
 | `rabbitmq:4.1.2-management-alpine` | Docker Hub, Docker Official Images/RabbitMQ | officielle | 4.1.2 | AMQP et supervision locale | interface de gestion à restreindre | MPL-2.0, documentation RabbitMQ |
 | `curlimages/curl:8.14.1` | Docker Hub, projet curl | officielle | 8.14.1 | initialisation RabbitMQ | secrets présents pendant la tâche ponctuelle | curl license, documentation curl |
-| `tecnativa/docker-socket-proxy:0.3.0` | Docker Hub, Tecnativa | communautaire justifiée | 0.3.0 | filtrage en lecture de l’API Docker | lecture des métadonnées sensible; système de fichiers inscriptible requis pour générer la configuration HAProxy | Apache-2.0, dépôt Tecnativa/docker-socket-proxy |
-| `traefik:v3.4.1` | Docker Hub, Docker Official Images/Traefik | officielle | 3.4.1 | point d’entrée local | dépend de la sécurité du proxy Docker | MIT, documentation Traefik |
+| `tecnativa/docker-socket-proxy:v0.4.2` | Docker Hub, Tecnativa | communautaire justifiée | 0.4.2 | filtrage en lecture de l’API Docker | lecture des seules métadonnées nécessaires à Traefik ; opérations d’écriture interdites | Apache-2.0, dépôt Tecnativa/docker-socket-proxy |
+| `traefik:v3.6.16` | Docker Hub, Docker Official Images/Traefik | officielle | 3.6.16 | point d’entrée local compatible avec l’API Docker 1.44 | dépend de la sécurité du proxy Docker | MIT, documentation Traefik |
 | `prom/prometheus:v3.4.1` | Docker Hub, Prometheus | officielle | 3.4.1 | collecte et alertes | conservation locale non redondée | Apache-2.0, documentation Prometheus |
 | `grafana/grafana:12.0.1` | Docker Hub, Grafana Labs | officielle | 12.0.1 | tableaux de supervision | compte administrateur local | AGPL-3.0, documentation Grafana |
 | `koalaman/shellcheck-alpine:v0.10.0` | Docker Hub, ShellCheck | officielle du projet | 0.10.0 | contrôle Shell | exécutée uniquement en CI | GPL-3.0, shellcheck.net |
